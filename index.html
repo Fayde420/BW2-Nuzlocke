@@ -731,6 +731,7 @@ function render() {
   watchCatch();
   trackDeaths();
   autoTickBadges();
+  persistNicknames();
   if (typeof refreshPiEnemy === 'function') refreshPiEnemy();
   // Tod-Zähler im Header: alle jemals als tot markierten Pokémon (persistent)
   document.getElementById('death-num').textContent =
@@ -1498,6 +1499,43 @@ function trackDeaths() {
   if (changed) autoUpdate(upd);
 }
 
+// ── Spitznamen dauerhaft sichern ──
+// Spitznamen stehen NUR im RAM (autoTeam). Laeuft spaeter ein neues Spiel,
+// sind die Live-Daten weg/ueberschrieben und im alten Run stuende wieder der
+// Art-Name. Darum den Spitznamen in die dauerhafte Team-Liste (data.pokemon)
+// schreiben, solange er live sichtbar ist.
+// Zuordnung: bevorzugt ueber die gemerkte PID, sonst einmalig ueber die Art
+// (PID wird dann festgehalten, damit gleiche Arten nicht verwechselt werden).
+// Ein selbst getippter Spitzname wird NIE ueberschrieben.
+function persistNicknames() {
+  const at = data.autoTeam;
+  const list = data.pokemon;
+  if (!at || !Array.isArray(list) || !list.length) return;
+  const live = [...(at.team || []), ...(at.box || [])].filter(m => m && m.pid);
+  if (!live.length) return;
+  const upd = {};
+  const takenPids = new Set(list.map(e => e && e.pid).filter(Boolean));
+  list.forEach((e, i) => {
+    if (!e) return;
+    let m = e.pid ? live.find(x => x.pid === e.pid) : null;
+    if (!m && !e.pid && e.id !== '' && e.id != null) {
+      // Noch keine PID gemerkt -> ueber die Art zuordnen, aber nur eine PID
+      // nehmen, die noch keinem anderen Eintrag gehoert.
+      m = live.find(x => x.species === Number(e.id) && !takenPids.has(x.pid));
+      if (m) {
+        takenPids.add(m.pid);
+        e.pid = m.pid;
+        upd[`pokemon/${i}/pid`] = m.pid;
+      }
+    }
+    if (!m || !m.nick) return;
+    if (e.nick) return;              // vom Nutzer gesetzt -> stehen lassen
+    e.nick = m.nick;
+    upd[`pokemon/${i}/nick`] = m.nick;
+  });
+  if (Object.keys(upd).length) autoUpdate(upd);
+}
+
 // Manuell wiederbeleben (Knopf auf Tot-Karte)
 function revivePokemon(pid) {
   if (!data.deadPids) return;
@@ -1838,7 +1876,8 @@ function autoAddToTeam(encIdx) {
   const alreadyIn=(data.pokemon||[]).some(p=>String(p.id)===String(enc.id));
   if(alreadyIn) return;
   if(!data.pokemon) data.pokemon=[];
-  data.pokemon.push({id:enc.id,name:enc.name,nick:'',note:'',pinned:false,dead:false});
+  // PID mitnehmen -> persistNicknames kann den Spitznamen eindeutig zuordnen.
+  data.pokemon.push({id:enc.id,name:enc.name,pid:enc.pid||null,nick:'',note:'',pinned:false,dead:false});
   render();
 }
 function openEncDrop(i){loadPokeList().then(()=>filterEncPoke(i,document.getElementById(`eps-${i}`)?.value||''));}
