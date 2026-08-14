@@ -58,10 +58,13 @@ def push(state_text: str) -> None:
     # Periodisch prüfen, ob sich der aktive Run geändert hat
     if time.time() - _last_run_check > RUN_CHECK_INTERVAL:
         fetch_active_run()
+    # Server-Zeitstempel mitschicken: 'updatedAt' aus der Lua ist die Uhr
+    # DIESES PCs. Geht sie falsch, zeigt die Website faelschlich "offline".
+    # {".sv":"timestamp"} laesst Firebase die Zeit selbst setzen.
+    d["serverAt"] = {".sv": "timestamp"}
+    payload = json.dumps(d).encode("utf-8")
     url = f"{FIREBASE_URL}/{NAMESPACE}/data/{_current_run_id}/autoTeam.json"
-    req = urllib.request.Request(
-        url, data=state_text.encode("utf-8"), method="PUT"
-    )
+    req = urllib.request.Request(url, data=payload, method="PUT")
     req.add_header("Content-Type", "application/json")
     try:
         with urllib.request.urlopen(req, timeout=5) as res:
