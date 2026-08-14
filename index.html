@@ -916,6 +916,25 @@ function renderGraveyard() {
 
 // ══ AUTOTRACKER (LIVE) ══
 const GERMAN_MOVE_FALLBACK = {0:'–'};
+// ── Serverzeit ──
+// Die Live-Daten trugen bisher nur 'updatedAt' aus der Lua — das ist die Uhr
+// des SPIEL-PCs. Verglichen wurde sie mit der Uhr des BROWSERS: gehen die
+// beiden auseinander, stand ein laufender Tracker faelschlich auf "offline".
+// Die Bridge schickt jetzt zusaetzlich 'serverAt' (von Firebase gesetzt), und
+// hier korrigieren wir die Browser-Uhr ueber den Server-Offset. Damit ist die
+// Anzeige gegen beide schiefen Uhren immun.
+let _serverTimeOffset = 0;
+db.ref('.info/serverTimeOffset').on('value', s => { _serverTimeOffset = s.val() || 0; });
+function serverNow() { return Date.now() + _serverTimeOffset; }
+// Alter der Live-Daten in Sekunden (null = kein Zeitstempel vorhanden).
+function liveAgeSeconds(at) {
+  if (!at) return null;
+  if (at.serverAt) return Math.max(0, Math.round((serverNow() - at.serverAt) / 1000));
+  // Fallback fuer alte Bridge-Staende ohne serverAt (PC-Uhr vs. Browser-Uhr).
+  if (at.updatedAt) return Math.max(0, Math.round((Date.now() - at.updatedAt) / 1000));
+  return null;
+}
+
 function renderAutoTeam() {
   if (isUserInteracting()) return;   // kein DOM-Rebuild während Eingabe (wie Trio)
   const panel = document.getElementById('autotracker-panel');
@@ -964,7 +983,7 @@ function renderAutoTeam() {
   panel.style.display = 'block';
 
   document.getElementById('auto-map').textContent = at.mapId ?? '–';
-  const ageS = at.updatedAt ? Math.round((Date.now() - at.updatedAt)/1000) : null;
+  const ageS = liveAgeSeconds(at);
   document.getElementById('auto-age').textContent = ageS == null ? '–'
     : ageS < 5 ? 'live' : (ageS + 's alt');
 
