@@ -236,6 +236,8 @@ window.addEventListener('load', () => {
         style="font-size:14px;padding:10px 14px;">
       <div class="poke-list" id="pi-list"></div>
     </div>
+    <!-- Starter dieses Runs (aus der Randomizer-Logdatei) -->
+    <div id="pi-starters-box" style="display:none;margin-bottom:14px;"></div>
     <!-- Gegner-Slot-Picker (sichtbar bei Trainer mit mehreren Pokémon) -->
     <div id="pi-enemy-slots" style="display:none;justify-content:center;gap:6px;margin-bottom:12px;flex-wrap:wrap;"></div>
     <!-- Gegner-Status (sichtbar im Gegner-Modus, wenn kein Gegner) -->
@@ -788,6 +790,7 @@ function render() {
   autoTickBadges();
   persistNicknames();
   if (typeof refreshPiEnemy === 'function') refreshPiEnemy();
+  if (typeof renderStarters === 'function') renderStarters();
   // Tod-Zähler im Header: alle jemals als tot markierten Pokémon (persistent)
   document.getElementById('death-num').textContent =
     Object.keys(data.deadPids || {}).length;
@@ -2082,6 +2085,18 @@ function syncLv(src){
   if(src==='slider')inp.value=s.value;
   else{let v=Math.min(100,Math.max(1,parseInt(inp.value)||1));inp.value=v;s.value=v;}
   updateMoves();
+}
+let _nameToId=null;
+function germanNameToId(){
+  if(_nameToId)return _nameToId;
+  _nameToId={};
+  if(typeof GN!=='undefined'){for(const id in GN)_nameToId[GN[id]]=Number(id);}
+  return _nameToId;
+}
+function renderStarters(){
+  // Solo: ein Spieler, daher genau ein Satz Starter
+  renderStarterBox('pi-starters-box',[{label:null,names:data.starters}],
+                   germanNameToId(),spriteUrl,'selectPI');
 }
 function updateMoves(){
   const level=parseInt(document.getElementById('lv-slider')?.value||50);
