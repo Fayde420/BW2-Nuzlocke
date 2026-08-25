@@ -2094,9 +2094,12 @@ function germanNameToId(){
   return _nameToId;
 }
 function renderStarters(){
-  // Solo: ein Spieler, daher genau ein Satz Starter
-  renderStarterBox('pi-starters-box',[{label:null,names:data.starters}],
-                   germanNameToId(),spriteUrl,'selectPI');
+  // Solo kennt keine Links — hier ist die Wahl vorbei, sobald das erste
+  // Pokemon in der Team-Liste steht. Firebase liefert Listen manchmal als
+  // Objekt statt Array, darum nicht auf .length verlassen.
+  const anzahl=o=>Array.isArray(o)?o.length:(o?Object.keys(o).length:0);
+  const sets=anzahl(data.pokemon)>0?[]:[{label:null,names:data.starters}];
+  renderStarterBox('pi-starters-box',sets,germanNameToId(),spriteUrl,'selectPI');
 }
 function updateMoves(){
   const level=parseInt(document.getElementById('lv-slider')?.value||50);
