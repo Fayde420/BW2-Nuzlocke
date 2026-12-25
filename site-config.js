@@ -20,5 +20,5 @@ const SITE = {
   //                 (Konten einrichten: firebase/ANLEITUNG.md)
   // active: false = ein Passwort fuer alle; es steht hier lesbar und haelt
   //                 niemanden auf, der es darauf anlegt.
-  login: { active: false, names: ['Linus'], password: 'Stinker' },
+  login: { active: true, names: ['Linus'], password: '' },
 };
