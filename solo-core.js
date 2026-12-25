@@ -49,7 +49,7 @@ function runAutomation() {
   persistNicknames();
 }
 
-function startersChosen() { return data.encounters.some(e => e.id); }
+function starterChosen() { return data.encounters.some(e => e.id); }
 
 // Starter = das erste Pokemon im Team, solange der Spielstand noch am Anfang ist
 // (sonst landet beim Anlegen eines neuen Runs das alte Team darin).
@@ -118,15 +118,14 @@ function revivePokemon(pid) {
 // ══ TEAM & BOX ══
 function renderTeamTab() {
   const $ = id => document.getElementById(id);
-  const at = liveOf(SOLO), mapKey = autoMapKey(at);
+  const at = liveOf(SOLO);
   $('team-empty').style.display = at ? 'none' : 'block';
   $('autotracker-panel').style.display = at ? 'block' : 'none';
   if (at) {
     $('auto-map').innerHTML = mapLabel(at);
     $('auto-age').innerHTML = ageTag(SOLO);
-    rebuild($('auto-mapbanner'), mapKey && !getMapMappings()[mapKey] ? mapBanner(SOLO, mapKey) : '');
     rebuild($('auto-grid'), at.team.map((m, i) => monCard(m, 'team', i)).join('')
-      || '<div style="color:var(--muted);font-size:12px;padding:10px;">Kein Team.</div>');
+      || '<div class="empty">Kein Team.</div>');
     $('auto-box').style.display = at.box.length ? 'block' : 'none';
     $('auto-box-count').textContent = at.box.length;
     rebuild($('auto-box-grid'), at.box.map((m, i) => monCard(m, 'box', i)).join(''));
@@ -135,32 +134,28 @@ function renderTeamTab() {
   $('graveyard-panel').style.display = dead.length ? 'block' : 'none';
   $('graveyard-count').textContent = dead.length;
   rebuild($('graveyard-grid'), dead.map(([pid, m]) => `
-    <div class="mon-card dead">
-      <img src="${spriteUrl(m.species)}" alt="" style="width:64px;height:64px;">
-      <div style="font-size:12px;font-weight:600;text-decoration:line-through;">${esc(m.nick || pokeName(m.species))}</div>
-      <div style="font-size:10px;color:var(--muted);">Lv${m.level ?? '?'}${num(m.diedAt) ? ' · † ' + new Date(num(m.diedAt)).toLocaleDateString('de-DE') : ''}</div>
+    <div class="mon-card dead" style="cursor:default;">
+      <img class="sprite" src="${spriteUrl(m.species)}" alt="">
+      <b class="cut">${esc(m.nick || pokeName(m.species))}</b>
+      <small class="muted">Lv. ${m.level ?? '?'}${num(m.diedAt) ? ' · ' + new Date(num(m.diedAt)).toLocaleDateString('de-DE') : ''}</small>
       ${reviveButton(pid)}
     </div>`).join(''));
 }
 
 function reviveButton(pid) {
-  return `<button onclick="event.stopPropagation();revivePokemon(${jsArg(pid)})" title="Tot-Markierung entfernen (nur bei Fehleingabe)"
-    style="margin-top:4px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:10px;padding:3px 8px;border-radius:4px;cursor:pointer;">↺ Wiederbeleben</button>`;
+  return `<button class="btn small" onclick="event.stopPropagation();revivePokemon(${jsArg(pid)})" title="Tot-Markierung entfernen (nur bei Fehleingabe)" style="margin-top:6px;">${icon('undo')} Wiederbeleben</button>`;
 }
 
 function monCard(m, source, i) {
-  const name = pokeName(m.species), hp = hpInfo(m), marked = !!data.deadPids[m.pid], dead = marked || hp.ko;
+  const name = pokeName(m.species), marked = !!data.deadPids[m.pid], dead = marked || hpInfo(m).ko;
   return `
-    <div class="mon-card mon-click ${dead ? 'dead' : ''}" onclick="showLiveDetail('${SOLO}','${source}',${i})">
-      <div style="align-self:flex-start;font-family:'Press Start 2P',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;">${source === 'team' ? '#' + (i + 1) : `B${m.box ?? '?'}-${m.slot ?? '?'}`}${marked ? ' · 💀' : ''}</div>
-      <img src="${spriteUrl(m.species)}" alt="" style="width:80px;height:80px;">
-      <div style="font-weight:700;font-size:13px;${m.nick ? '' : 'font-style:italic;color:var(--muted);'}">${esc(m.nick || name)}</div>
-      <div style="font-size:11px;color:var(--muted);">Lv ${m.level ?? '?'} · ${esc(name)}</div>
-      ${hp.has ? `
-        <div style="width:100%;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:4px;">
-          <div style="width:${hp.ratio * 100}%;height:100%;background:${hp.color};"></div>
-        </div>
-        <div style="font-size:11px;color:${hp.color};font-weight:600;">${m.curHP}/${m.maxHP} KP</div>` : ''}
+    <div class="mon-card ${dead ? 'dead' : ''}" onclick="showLiveDetail('${SOLO}','${source}',${i})">
+      <div class="top"><span>${source === 'team' ? i + 1 : `Box ${m.box ?? '?'}-${m.slot ?? '?'}`}</span><span class="lv">Lv. ${m.level ?? '?'}</span></div>
+      <img class="sprite" src="${spriteUrl(formOf(m))}" alt="">
+      <b class="cut">${esc(m.nick || name)}</b>
+      <small class="muted">${m.nick ? esc(name) : '&nbsp;'}</small>
+      <div class="types">${typeBadges(monTypes(formOf(m)), true)}</div>
+      ${hpBar(m)}
       ${marked ? reviveButton(m.pid) : ''}
     </div>`;
 }
@@ -168,24 +163,17 @@ function monCard(m, source, i) {
 // ══ ENCOUNTER ══
 function renderEncounters() {
   rebuild(document.getElementById('encounter-body'), data.encounters.map((enc, i) => `
-    <tr>
-      <td style="font-weight:600;">${enc.route === 'Eventura City' ? 'Starter' : esc(enc.route)}</td>
-      <td style="min-width:170px;">
-        <div style="display:flex;align-items:center;gap:6px;">
-          ${enc.id ? `<img src="${spriteUrl(enc.id)}" alt="" style="width:32px;height:32px;image-rendering:pixelated;flex-shrink:0;" loading="lazy">` : '<div style="width:32px;height:32px;flex-shrink:0;"></div>'}
-          <input class="poke-search" type="text" placeholder="Pokémon..." value="${esc(enc.name)}" autocomplete="off"
+    <tr class="enc ${enc.status === 'caught' ? 'caught' : ''} ${enc.name ? '' : 'none'}">
+      <td class="place" onclick="this.parentElement.classList.toggle('open')">${enc.route === 'Eventura City' ? 'Starter' : esc(enc.route)}</td>
+      <td class="player"><div class="enc-mon" style="--c:var(--text);">
+          ${enc.id ? `<img class="sprite xs" src="${spriteUrl(enc.id)}" alt="" loading="lazy">` : ''}
+          <input type="text" placeholder="Pokémon…" aria-label="Pokémon" value="${esc(enc.name)}" autocomplete="off"
             onfocus="pokeDrop(this, id => pickEncounter(this, ${i}, id))" oninput="this.onfocus()"
             onkeydown="if(event.key==='Enter')this.blur()" onblur="closePokeDrop()" onchange="typeEncounter(${i}, this.value)">
-          ${enc.nick ? `<span class="cut" title="Spitzname" style="font-size:12px;color:var(--accent);max-width:110px;">„${esc(enc.nick)}“</span>` : ''}
-        </div>
-      </td>
-      <td>
-        <select onchange="setEncounterStatus(${i}, this.value);this.blur()">
-          <option value="caught" ${enc.status === 'caught' ? 'selected' : ''}>Gefangen</option>
-          <option value="uncaught" ${enc.status === 'caught' ? '' : 'selected'}>Nicht gefangen</option>
-        </select>
-      </td>
-      <td><input type="text" value="${esc(enc.note)}" placeholder="Notiz..." oninput="noteEncounter(${i}, this.value)" style="background:transparent;border:none;"></td>
+          ${enc.nick ? `<span class="cut" title="Spitzname" style="color:var(--accent);max-width:130px;">„${esc(enc.nick)}“</span>` : ''}
+        </div></td>
+      <td class="state">${statusSelect(i, enc.status)}</td>
+      <td><input type="text" value="${esc(enc.note)}" placeholder="Notiz…" aria-label="Notiz" oninput="noteEncounter(${i}, this.value)"></td>
     </tr>`).join(''));
 }
 
@@ -234,6 +222,7 @@ function renderSite() {
   renderGyms();
   renderTeamTab();
   refreshPiEnemy();
+  renderItems();
   renderStarters();
 }
 

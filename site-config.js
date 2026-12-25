@@ -16,8 +16,9 @@ const SITE = {
     messagingSenderId: "717538726180",
     appId: "1:717538726180:web:299cb2f37de87e008fa3b1",
   },
-  // Echter Login: E-Mail des Firebase-Kontos eintragen (siehe firebase/ANLEITUNG.md).
-  // Solange sie leer ist, gilt das alte Passwort — das steht hier lesbar und
-  // haelt niemanden auf, der es darauf anlegt.
-  login: { email: '', password: 'Stinker' },
+  // active: true  = jeder meldet sich mit eigenem Namen und Passwort an
+  //                 (Konten einrichten: firebase/ANLEITUNG.md)
+  // active: false = ein Passwort fuer alle; es steht hier lesbar und haelt
+  //                 niemanden auf, der es darauf anlegt.
+  login: { active: false, names: ['Linus'], password: 'Stinker' },
 };

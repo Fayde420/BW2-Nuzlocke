@@ -2,76 +2,68 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c13">
 <title>BW2 Tracker</title>
 <!-- Solo-Seite. Gemeinsame Teile (Pokémon-Tab, Routen, Runs ...) kommen aus layout.js. -->
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link href="tracker.css?v=77448afd00" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f5f5f5'/%3E%3Cpath d='M2 16a14 14 0 0 1 28 0z' fill='%23e53935'/%3E%3Cpath d='M2 16h28' stroke='%23151823' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23151823' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23f5f5f5' stroke='%23151823' stroke-width='3'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="tracker.css?v=f29cadeadb" rel="stylesheet">
 </head>
 <body>
 
-<header style="position:relative;">
+<header>
   <h1 id="site-title"></h1>
-  <p id="run-subtitle">Pokémon Schwarz 2</p>
-  <button class="header-left" onclick="showRunOverview()">☰ Runs</button>
-  <div class="header-right">
-    <div style="text-align:center;">
-      <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--accent);letter-spacing:1px;margin-bottom:4px;">💀 Tode</div>
-      <div id="death-num" style="font-family:'Press Start 2P',monospace;font-size:20px;color:var(--dead);text-shadow:0 0 10px rgba(239,83,80,0.4);">0</div>
-    </div>
+  <button class="btn run-btn" onclick="showRunOverview()" title="Runs ansehen, anlegen und aktivieren"><svg class="i" aria-hidden="true"><use href="#i-runs"></use></svg><span id="run-subtitle" class="cut">Pokémon Schwarz 2</span></button>
+  <span id="next-cap" class="cap" title="Der nächste Arenaleiter und sein Level"></span>
+  <div class="header-right" title="Gefallene Pokémon">
+    <div class="death" style="--c:var(--dead);"><svg class="i" aria-hidden="true"><use href="#i-skull"></use></svg> <span id="death-num">0</span></div>
   </div>
 </header>
-<div id="run-banner"></div>
+<div id="run-banner" style="display:none;"></div>
 
 <nav>
-  <button data-tab="pokemon" class="active" onclick="showTab('pokemon')">🔍 Pokémon</button>
-  <button data-tab="team" onclick="showTab('team')">🎮 Team & Box</button>
-  <button data-tab="encounter" onclick="showTab('encounter')">⚡ Encounter</button>
-  <button data-tab="routen" onclick="showTab('routen')">🗺️ Routen</button>
-  <button data-tab="gym" onclick="showTab('gym')">🏅 Gym</button>
+  <button data-tab="pokemon" class="active" onclick="showTab('pokemon')"><svg class="i" aria-hidden="true"><use href="#i-search"></use></svg><span>Pokémon</span></button>
+  <button data-tab="team" onclick="showTab('team')"><svg class="i" aria-hidden="true"><use href="#i-team"></use></svg><span>Team<span> &amp; Box</span></span></button>
+  <button data-tab="encounter" onclick="showTab('encounter')"><svg class="i" aria-hidden="true"><use href="#i-grass"></use></svg><span>Encounter</span></button>
+  <button data-tab="routen" onclick="showTab('routen')"><svg class="i" aria-hidden="true"><use href="#i-map"></use></svg><span>Routen</span></button>
+  <button data-tab="items" onclick="showTab('items')"><svg class="i" aria-hidden="true"><use href="#i-bag"></use></svg><span>Items</span></button>
+  <button data-tab="gym" onclick="showTab('gym')"><svg class="i" aria-hidden="true"><use href="#i-medal"></use></svg><span>Gym<span> / Level Cap</span></span></button>
 </nav>
 
 <!-- ══ TEAM & BOX ══ -->
 <div id="tab-team" class="tab">
-  <p class="section-title">Team & Box</p>
-  <div id="team-empty" style="text-align:center;color:var(--muted);padding:40px;font-size:13px;line-height:1.6;">
-    Noch keine Live-Daten.<br>Den BW2-Tracker-Starter öffnen und <code style="background:var(--surface2);padding:2px 6px;border-radius:3px;">live_team.lua</code> in BizHawk laden.
+  <div id="team-empty" class="empty">
+    Noch keine Live-Daten.<br>Den BW2-Tracker-Starter öffnen und auf <b>Starten</b> klicken.
   </div>
-  <div id="autotracker-panel" style="display:none;background:rgba(79,195,247,0.05);border:1px solid rgba(79,195,247,0.3);border-radius:8px;padding:14px;margin-bottom:18px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-      <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--accent);letter-spacing:1px;">🎮 AUTOTRACKER</div>
-      <div style="display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);">
-        <span>Map: <span id="auto-map">–</span></span>
-        <span>·</span>
-        <span id="auto-age">–</span>
-        <button onclick="showMapMappings()" title="Alle Map-Zuordnungen verwalten" style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:3px 10px;border-radius:4px;font-size:10px;cursor:pointer;">🗺 Zuordnungen</button>
-      </div>
+  <div id="autotracker-panel" class="panel" style="display:none;margin-bottom:16px;">
+    <div class="head">Team <span id="auto-age" style="font-size:12px;"></span>
+      <span class="end">Ort: <span id="auto-map">–</span></span>
+      <button class="btn small" onclick="showMapMappings()">Map-Zuordnungen</button>
     </div>
-    <div id="auto-mapbanner" style="margin-bottom:12px;max-width:420px;"></div>
-    <div id="auto-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;"></div>
+    <div id="auto-grid" class="mon-grid"></div>
     <div id="auto-box" style="display:none;">
-      <div style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--muted);letter-spacing:1px;margin:14px 0 6px;">PC-BOX (<span id="auto-box-count">0</span>)</div>
-      <div id="auto-box-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;"></div>
+      <div class="head" style="margin-top:18px;">PC-Box <span class="n" id="auto-box-count">0</span></div>
+      <div id="auto-box-grid" class="mon-grid"></div>
     </div>
   </div>
-  <div id="graveyard-panel" style="display:none;background:rgba(239,83,80,0.05);border:1px solid rgba(239,83,80,0.3);border-radius:8px;padding:14px;margin-bottom:18px;">
-    <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--dead);letter-spacing:1px;margin-bottom:10px;">💀 FRIEDHOF (<span id="graveyard-count">0</span>)</div>
-    <div id="graveyard-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;"></div>
+  <div id="graveyard-panel" class="panel" style="display:none;">
+    <div class="head">Friedhof <span class="n" id="graveyard-count">0</span></div>
+    <div id="graveyard-grid" class="mon-grid"></div>
   </div>
 </div>
 
 <!-- ══ ENCOUNTER ══ -->
 <div id="tab-encounter" class="tab">
-  <p class="section-title">Encounter-Tracker</p>
   <div class="toolbar">
     <div class="poke-dropdown-wrap" style="max-width:320px;">
-      <input class="poke-search" id="enc-search" type="text" placeholder="Pokémon suchen..." autocomplete="off"
+      <input class="poke-search" id="enc-search" type="text" placeholder="Encounter suchen…" aria-label="Encounter suchen" autocomplete="off"
         onfocus="this.select();pokeDrop(this, id => jumpToEncounter(id))" oninput="pokeDrop(this, id => jumpToEncounter(id))"
         onkeydown="if(event.key==='Enter')pickPokemon(matchPokemon(this.value))" onblur="closePokeDrop()">
     </div>
   </div>
   <div class="table-wrapper">
-    <table class="encounter-table">
+    <table>
       <thead><tr><th>Route / Ort</th><th>Pokémon</th><th>Status</th><th>Notiz</th></tr></thead>
       <tbody id="encounter-body"></tbody>
     </table>
@@ -81,12 +73,13 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="site-config.js?v=b246d7e4f0"></script>
-<script src="pokedata.js?v=025ec4bbad"></script>
-<script src="gamedata.js?v=668ad0ba7b"></script>
-<script src="layout.js?v=2589ab16fa"></script>
-<script src="tracker-core.js?v=daf77467d5"></script>
-<script src="pokeinfo.js?v=ac15031330"></script>
-<script src="solo-core.js?v=7c355d299d"></script>
+<script src="site-config.js?v=da45fb0117"></script>
+<script src="pokedata.js?v=890b7f78e8"></script>
+<script src="gamedata.js?v=d53c6e03a3"></script>
+<script src="layout.js?v=c00bd4ca32"></script>
+<script src="tracker-core.js?v=32f1b9e32b"></script>
+<script src="pokeinfo.js?v=af2191fab4"></script>
+<script src="items.js?v=7df58bc12b"></script>
+<script src="solo-core.js?v=330e8922de"></script>
 </body>
 </html>
