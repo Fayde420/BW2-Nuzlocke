@@ -36,10 +36,23 @@ Du brauchst außerdem **BizHawk** (melonDS-Core) und dein eigenes ROM der
   gerade niemand die Website offen hat. Dupes und der Tutorial-Kampf auf Route 19
   zählen nicht.
 - **Fang und Tod:** werden erkannt. Einmal K.o. bleibt tot, auch nach dem Heilen.
+- **Tode zählen erst mit Pokébällen:** Solange noch nie welche im Beutel waren, darf
+  ein Pokémon K.o. gehen, zum Beispiel im ersten Rivalenkampf.
 - **Orden** und Routen werden abgehakt.
 
 Alles lässt sich von Hand korrigieren. An welchem Ort du bist, weiß die Website aus
 dem Spiel; zählt eine Map als falsche Route, hilft der Knopf **Map-Zuordnungen**.
+
+## ROMs erzeugen: Batch-Randomizer
+
+**[⬇ BW2-Batch-Randomizer.exe herunterladen](https://github.com/Fayde420/BW2-Nuzlocke/releases/latest/download/BW2-Batch-Randomizer.exe)**
+
+Macht aus deiner ROM auf einen Schlag beliebig viele zufällige, fertig benannt als
+`Run 1 [a3f9].nds`, `Run 2 [k7m2].nds` … Du brauchst dafür
+[Java](https://adoptium.net/), `PokeRandoZX.jar` aus dem
+[Universal Pokémon Randomizer ZX](https://github.com/Ajarmar/universal-pokemon-randomizer-zx/releases)
+und eine Einstellungsdatei `.rnqs`, die du dort einmal speicherst. Den Haken bei
+*Log-Dateien speichern* anlassen, daraus liest der Tracker die Starter.
 
 ## Starter vergleichen
 

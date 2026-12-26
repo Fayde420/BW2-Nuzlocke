@@ -32,6 +32,7 @@ function renderHeader() {
 // ══ AUTOMATIK ══ (laeuft nur im aktiven Run, siehe autoEnabled)
 function runAutomation() {
   clearRevived();
+  skipEarlyDeaths();
   fillStarter();
   bookEncounters({
     taken: enc => !!enc.id,
@@ -164,7 +165,7 @@ function monCard(m, source, i) {
 function renderEncounters() {
   rebuild(document.getElementById('encounter-body'), data.encounters.map((enc, i) => `
     <tr class="enc ${enc.status === 'caught' ? 'caught' : ''} ${enc.name ? '' : 'none'}">
-      <td class="place" onclick="this.parentElement.classList.toggle('open')">${enc.route === 'Eventura City' ? 'Starter' : esc(enc.route)}</td>
+      <td class="place" onclick="this.parentElement.classList.toggle('open')">${esc(routeLabel(enc.route))}</td>
       <td class="player"><div class="enc-mon" style="--c:var(--text);">
           ${enc.id ? `<img class="sprite xs" src="${spriteUrl(enc.id)}" alt="" loading="lazy">` : ''}
           <input type="text" placeholder="Pokémon…" aria-label="Pokémon" value="${esc(enc.name)}" autocomplete="off"
